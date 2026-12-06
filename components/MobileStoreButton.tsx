@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { css } from 'otion'
+import styles from './MobileStoreButton.module.css'
 
 interface Props {
   store: 'android' | 'ios'
@@ -23,22 +23,10 @@ const titles = {
   android: 'Google Play Store Button'
 }
 
-const linkStyles = {
-  display: 'inline-flex',
-  overflow: 'hidden',
-  textDecoration: 'none',
-  height: '100%',
-  width: '100%'
-}
-
 const MobileStoreButton: React.FC<Props> = ({ store, url, width = 135, height = 40 }) => {
   return (
-    <div className={css({
-      display: 'flex',
-      height,
-      width
-    })}>
-      <a href={url} title={titles[store]} aria-label={labels[store]} target="_blank" rel="noopener noreferrer" className={css(linkStyles)}>
+    <div className={styles.container} style={{ height, width }}>
+      <a href={url} title={titles[store]} aria-label={labels[store]} target="_blank" rel="noopener noreferrer" className={styles.link}>
         {svgs[store]}
       </a>
     </div>
