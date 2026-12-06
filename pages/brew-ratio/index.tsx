@@ -5,27 +5,37 @@ import BrewRatioCalculator from '../../components/BrewRatioCalculator'
 import Link from '../../components/Link'
 import styles from '../../styles/BrewRatio.module.css'
 
+const PAGE_URL = 'https://www.mattshwery.com/brew-ratio'
+const PAGE_TITLE = 'Brew Ratio'
+const PAGE_DESCRIPTION =
+  'A simple coffee calculator to help you make the best cup of coffee with the tools you have.'
+const PREVIEW_IMAGE = 'https://www.mattshwery.com/brew-ratio/brew-ratio-preview.png'
+
 function BrewRatio() {
   return (
     <>
       <Head>
-        <title>Brew Ratio</title>
-        <link rel="icon" href="/brew-ratio/favicon.ico" key="favicon.ico" />
+        <title>{PAGE_TITLE}</title>
+        <meta name="description" content={PAGE_DESCRIPTION} />
+        <link rel="canonical" href={PAGE_URL} />
+        <link rel="icon" href="/brew-ratio/favicon.ico" key="favicon" />
         <link rel="apple-touch-icon" sizes="180x180" href="/brew-ratio/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="/brew-ratio/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/brew-ratio/favicon-16x16.png" />
         <link rel="manifest" href="/brew-ratio/site.webmanifest" />
         <link rel="mask-icon" href="/brew-ratio/safari-pinned-tab.svg" color="#5bbad5" />
         <meta name="msapplication-TileColor" content="#00aba9" />
-        <meta name="theme-color" content="#ffffff" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@mshwery" />
         <meta name="twitter:creator" content="@mshwery" />
-        <meta name="twitter:image" content="https://www.mattshwery.com/brew-ratio/brew-ratio-preview.png" />
-        <meta property="og:url" content="https://www.mattshwery.com/brew-ratio/" />
-        <meta property="og:title" content="Brew Ratio" />
-        <meta property="og:description" content="A simple coffee calculator to help you make the best cup of coffee with the tools you have." />
-        <meta property="og:image" content="https://www.mattshwery.com/brew-ratio/brew-ratio-preview.png" />
+        <meta name="twitter:title" content={PAGE_TITLE} />
+        <meta name="twitter:description" content={PAGE_DESCRIPTION} />
+        <meta name="twitter:image" content={PREVIEW_IMAGE} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={PAGE_URL} />
+        <meta property="og:title" content={PAGE_TITLE} />
+        <meta property="og:description" content={PAGE_DESCRIPTION} />
+        <meta property="og:image" content={PREVIEW_IMAGE} />
       </Head>
       <main className={styles.main}>
         <div className={styles.page}>
