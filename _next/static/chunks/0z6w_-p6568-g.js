@@ -1,6 +1,7 @@
-__turbopack_load_page_chunks__("/brew-ratio/privacy-policy", [
-  "static/chunks/2un04b9zrkzxy.js",
+__turbopack_load_page_chunks__("/", [
+  "static/chunks/1q9u914-86c87.js",
   "static/chunks/06027ufscw5t4.js",
   "static/chunks/2evo2btmdjlon.js",
+  "static/chunks/1w0407ivheiy0.css",
   "static/chunks/turbopack-27u243h3tbor7.js"
 ])
