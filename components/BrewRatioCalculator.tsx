@@ -56,55 +56,115 @@ function convert(amount: number, from: Unit, to: Unit, type: 'water' | 'beans') 
   return convertUnits(anchor).from(anchorUnit).to(to)
 }
 
+const ratios = ['1:15', '1:16', '1:17', '1:18'] as const
+const defaultRatio = ratios[2]
+const defaultBeansGrams = 30
+
+function parseRatio(ratio: string): number {
+  const [, multiplier] = ratio.split(':')
+  return Number(multiplier)
+}
+
+const defaultWaterGrams = defaultBeansGrams * parseRatio(defaultRatio)
+
+function formatAmount(amount: number | null): string {
+  if (amount === null || !Number.isFinite(amount)) {
+    return ''
+  }
+  return String(Number(amount.toFixed(2)))
+}
+
 const BrewRatioCalculator: React.FC = () => {
-  const ratios = ['1:15', '1:16', '1:17', '1:18']
   const [beanUnit, setBeanUnit] = React.useState<BeanUnit>('g')
   const [waterUnit, setWaterUnit] = React.useState<WaterUnit>('g')
-  const [beanAmount, setBeanAmount] = React.useState<number>(30)
-  const [waterAmount, setWaterAmount] = React.useState<number>(500)
-  const [selectedRatio, setRatio] = React.useState(ratios[2])
+  const [beanAmount, setBeanAmount] = React.useState<number | null>(defaultBeansGrams)
+  const [waterAmount, setWaterAmount] = React.useState<number | null>(defaultWaterGrams)
+  const [beanInput, setBeanInput] = React.useState<string>(String(defaultBeansGrams))
+  const [waterInput, setWaterInput] = React.useState<string>(String(defaultWaterGrams))
+  const [selectedRatio, setRatio] = React.useState<string>(defaultRatio)
 
   const updateWater = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const [, ratio] = selectedRatio.split(':')
-    const amount = Number(event.target.value)
+    const raw = event.target.value
+    if (raw.trim() === '') {
+      setWaterInput('')
+      setWaterAmount(null)
+      setBeanAmount(null)
+      setBeanInput('')
+      return
+    }
+    const amount = Number(raw)
+    if (!Number.isFinite(amount) || amount < 0) {
+      return
+    }
+    const ratio = parseRatio(selectedRatio)
     const gramsOfWater = convert(amount, waterUnit, 'g', 'water')
-    const gramsOfBeans = Math.round(gramsOfWater / Number(ratio))
+    const gramsOfBeans = Math.round(gramsOfWater / ratio)
     const beans = convert(gramsOfBeans, 'g', beanUnit, 'beans')
+    if (!Number.isFinite(beans)) {
+      return
+    }
+    setWaterInput(raw)
     setWaterAmount(amount)
     setBeanAmount(beans)
+    setBeanInput(formatAmount(beans))
   }, [selectedRatio, beanUnit, waterUnit])
 
   const updateBeans = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const [, ratio] = selectedRatio.split(':')
-    const amount = Number(event.target.value)
+    const raw = event.target.value
+    if (raw.trim() === '') {
+      setBeanInput('')
+      setBeanAmount(null)
+      setWaterAmount(null)
+      setWaterInput('')
+      return
+    }
+    const amount = Number(raw)
+    if (!Number.isFinite(amount) || amount < 0) {
+      return
+    }
+    const ratio = parseRatio(selectedRatio)
     const gramsOfBeans = convert(amount, beanUnit, 'g', 'beans')
-    const gramsOfWater = Math.round(gramsOfBeans * Number(ratio))
+    const gramsOfWater = Math.round(gramsOfBeans * ratio)
     const water = convert(gramsOfWater, 'g', waterUnit, 'water')
+    if (!Number.isFinite(water)) {
+      return
+    }
+    setBeanInput(raw)
     setBeanAmount(amount)
     setWaterAmount(water)
+    setWaterInput(formatAmount(water))
   }, [selectedRatio, beanUnit, waterUnit])
 
   const cycleBeanUnit = React.useCallback(() => {
     const unit = getNextUnit(beanUnits, beanUnit)
-    const amount = convert(beanAmount, beanUnit, unit, 'beans')
     setBeanUnit(unit)
-    setBeanAmount(amount)
+    if (beanAmount !== null) {
+      const amount = convert(beanAmount, beanUnit, unit, 'beans')
+      setBeanAmount(amount)
+      setBeanInput(formatAmount(amount))
+    }
   }, [beanAmount, beanUnit])
 
   const cycleWaterUnit = React.useCallback(() => {
     const unit = getNextUnit(waterUnits, waterUnit)
-    const amount = convert(waterAmount, waterUnit, unit, 'water')
     setWaterUnit(unit)
-    setWaterAmount(amount)
+    if (waterAmount !== null) {
+      const amount = convert(waterAmount, waterUnit, unit, 'water')
+      setWaterAmount(amount)
+      setWaterInput(formatAmount(amount))
+    }
   }, [waterAmount, waterUnit])
 
   const updateRatio = React.useCallback((newRatio: string) => {
     setRatio(newRatio)
-    const [, ratio] = newRatio.split(':')
-    const gramsOfBeans = convert(beanAmount, beanUnit, 'g', 'beans')
-    const gramsOfWater = Math.round(gramsOfBeans * Number(ratio))
-    const water = convert(gramsOfWater, 'g', waterUnit, 'water')
-    setWaterAmount(water)
+    if (beanAmount !== null) {
+      const ratio = parseRatio(newRatio)
+      const gramsOfBeans = convert(beanAmount, beanUnit, 'g', 'beans')
+      const gramsOfWater = Math.round(gramsOfBeans * ratio)
+      const water = convert(gramsOfWater, 'g', waterUnit, 'water')
+      setWaterAmount(water)
+      setWaterInput(formatAmount(water))
+    }
   }, [beanAmount, beanUnit, waterUnit])
 
   return (
@@ -123,7 +183,15 @@ const BrewRatioCalculator: React.FC = () => {
       <div className={styles.section}>
         <label className={styles.label}>Beans</label>
         <div className={styles.inputContainer}>
-          <input className={styles.numberInput} type="number" pattern="[0-9]*" min={1} value={beanAmount ? Number(beanAmount.toFixed(2)) : undefined} onChange={updateBeans} />
+          <input
+            className={styles.numberInput}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            value={beanInput}
+            onChange={updateBeans}
+          />
           <button type="button" className={styles.unitSpinner} onClick={cycleBeanUnit}>{unitMap[beanUnit]}</button>
         </div>
       </div>
@@ -131,7 +199,15 @@ const BrewRatioCalculator: React.FC = () => {
       <div className={styles.section}>
         <label className={styles.label}>Water</label>
         <div className={styles.inputContainer}>
-          <input className={styles.numberInput} type="number" pattern="[0-9]*" min={1} value={waterAmount ? Number(waterAmount.toFixed(2)) : undefined} onChange={updateWater} />
+          <input
+            className={styles.numberInput}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            value={waterInput}
+            onChange={updateWater}
+          />
           <button type="button" className={styles.unitSpinner} onClick={cycleWaterUnit}>{unitMap[waterUnit]}</button>
         </div>
         {waterUnit === 'cup' && (
