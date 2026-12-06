@@ -11,7 +11,7 @@ export default function Home() {
 
       <main className={styles.main}>
         <h1 className={styles.title}>
-          Hi! I'm Matt Shwery, a full-stack software engineer.
+          Hi! I&apos;m Matt Shwery, a full-stack software engineer.
         </h1>
 
         <div className={styles.links}>

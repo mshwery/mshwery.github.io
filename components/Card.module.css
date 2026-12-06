@@ -1,0 +1,9 @@
+.card {
+  display: flex;
+  min-width: 100px;
+  width: 100%;
+  border-radius: var(--border-radius);
+  background-color: white;
+  box-shadow: var(--elevation-mid);
+  overflow: hidden;
+}

@@ -33,7 +33,7 @@ const massUnits = convertUnits().possibilities('mass')
  * Handles rough conversion from mass to volume and back, based on the `type`
  */
 function convert(amount: number, from: Unit, to: Unit, type: 'water' | 'beans') {
-  let newAmount = convertUnits(amount).from(from)
+  const newAmount = convertUnits(amount).from(from)
   if (newAmount.possibilities().includes(to)) {
     return newAmount.to(to)
   }
@@ -65,7 +65,7 @@ const BrewRatioCalculator: React.FC = () => {
   const [selectedRatio, setRatio] = React.useState(ratios[2])
 
   const updateWater = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const [_, ratio] = selectedRatio.split(':')
+    const [, ratio] = selectedRatio.split(':')
     const amount = Number(event.target.value)
     const gramsOfWater = convert(amount, waterUnit, 'g', 'water')
     const gramsOfBeans = Math.round(gramsOfWater / Number(ratio))
@@ -75,7 +75,7 @@ const BrewRatioCalculator: React.FC = () => {
   }, [selectedRatio, beanUnit, waterUnit])
 
   const updateBeans = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const [_, ratio] = selectedRatio.split(':')
+    const [, ratio] = selectedRatio.split(':')
     const amount = Number(event.target.value)
     const gramsOfBeans = convert(amount, beanUnit, 'g', 'beans')
     const gramsOfWater = Math.round(gramsOfBeans * Number(ratio))
@@ -100,7 +100,7 @@ const BrewRatioCalculator: React.FC = () => {
 
   const updateRatio = React.useCallback((newRatio: string) => {
     setRatio(newRatio)
-    const [_, ratio] = newRatio.split(':')
+    const [, ratio] = newRatio.split(':')
     const gramsOfBeans = convert(beanAmount, beanUnit, 'g', 'beans')
     const gramsOfWater = Math.round(gramsOfBeans * Number(ratio))
     const water = convert(gramsOfWater, 'g', waterUnit, 'water')
