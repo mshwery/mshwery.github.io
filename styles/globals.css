@@ -34,7 +34,7 @@ input {
 }
 
 :root {
-  --accent-color: #635BFF;
+  --accent-color: #5F57FF;
   --background-color: #f9f8fa;
   --highlight-color: rgba(255, 200, 0, .3);
   --link-color: var(--accent-color);

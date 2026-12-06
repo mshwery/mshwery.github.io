@@ -75,6 +75,9 @@ function formatAmount(amount: number | null): string {
 }
 
 const BrewRatioCalculator: React.FC = () => {
+  const ratioLabelId = React.useId()
+  const beansInputId = React.useId()
+  const waterInputId = React.useId()
   const [beanUnit, setBeanUnit] = React.useState<BeanUnit>('g')
   const [waterUnit, setWaterUnit] = React.useState<WaterUnit>('g')
   const [beanAmount, setBeanAmount] = React.useState<number | null>(defaultBeansGrams)
@@ -167,13 +170,26 @@ const BrewRatioCalculator: React.FC = () => {
     }
   }, [beanAmount, beanUnit, waterUnit])
 
+  const nextBeanUnit = getNextUnit(beanUnits, beanUnit)
+  const nextWaterUnit = getNextUnit(waterUnits, waterUnit)
+
   return (
     <Card className={styles.calculator}>
       <div className={classnames(styles.section, styles.ratio)}>
-        <label className={classnames(styles.label, styles.inline)}>Ratio</label>
-        <div className={classnames(styles.inputContainer, styles.inline, styles.pills)}>
+        <span id={ratioLabelId} className={classnames(styles.label, styles.inline)}>Ratio</span>
+        <div
+          role="group"
+          aria-labelledby={ratioLabelId}
+          className={classnames(styles.inputContainer, styles.inline, styles.pills)}
+        >
           {ratios.map(ratio => (
-            <button type="button" key={ratio} className={classnames(styles.pill, { [styles.selected]: ratio === selectedRatio})} onClick={() => updateRatio(ratio)}>
+            <button
+              type="button"
+              key={ratio}
+              aria-pressed={ratio === selectedRatio}
+              className={classnames(styles.pill, { [styles.selected]: ratio === selectedRatio })}
+              onClick={() => updateRatio(ratio)}
+            >
               {ratio}
             </button>
           ))}
@@ -181,9 +197,10 @@ const BrewRatioCalculator: React.FC = () => {
       </div>
       
       <div className={styles.section}>
-        <label className={styles.label}>Beans</label>
+        <label htmlFor={beansInputId} className={styles.label}>Beans</label>
         <div className={styles.inputContainer}>
           <input
+            id={beansInputId}
             className={styles.numberInput}
             type="number"
             inputMode="decimal"
@@ -192,14 +209,22 @@ const BrewRatioCalculator: React.FC = () => {
             value={beanInput}
             onChange={updateBeans}
           />
-          <button type="button" className={styles.unitSpinner} onClick={cycleBeanUnit}>{unitMap[beanUnit]}</button>
+          <button
+            type="button"
+            className={styles.unitSpinner}
+            aria-label={`Beans unit: ${unitMap[beanUnit]}, switch to ${unitMap[nextBeanUnit]}`}
+            onClick={cycleBeanUnit}
+          >
+            {unitMap[beanUnit]}
+          </button>
         </div>
       </div>
 
       <div className={styles.section}>
-        <label className={styles.label}>Water</label>
+        <label htmlFor={waterInputId} className={styles.label}>Water</label>
         <div className={styles.inputContainer}>
           <input
+            id={waterInputId}
             className={styles.numberInput}
             type="number"
             inputMode="decimal"
@@ -208,7 +233,14 @@ const BrewRatioCalculator: React.FC = () => {
             value={waterInput}
             onChange={updateWater}
           />
-          <button type="button" className={styles.unitSpinner} onClick={cycleWaterUnit}>{unitMap[waterUnit]}</button>
+          <button
+            type="button"
+            className={styles.unitSpinner}
+            aria-label={`Water unit: ${unitMap[waterUnit]}, switch to ${unitMap[nextWaterUnit]}`}
+            onClick={cycleWaterUnit}
+          >
+            {unitMap[waterUnit]}
+          </button>
         </div>
         {waterUnit === 'cup' && (
           <p className={styles.subText}>

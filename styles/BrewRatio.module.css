@@ -75,13 +75,18 @@
   text-align: right;
   appearance: none;
   border: none;
-  outline: none;
+  border-radius: var(--border-radius);
   font-size: 3.5rem;
   line-height: 4rem;
   height: 4rem;
   padding: 0;
   background: white;
   transition: border 150ms linear; 
+}
+
+.numberInput:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .numberInput::-webkit-inner-spin-button, 
@@ -120,7 +125,6 @@
 
 .pill {
   appearance: none;
-  outline: none;
   border: none;
   margin-right: .5rem;
   cursor: pointer;
@@ -134,6 +138,11 @@
   background-color: white;
   color: var(--text-color);
   /* background-color: var(--background-color); */
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .pill.selected {
@@ -160,9 +169,14 @@
   cursor: pointer;
   appearance: none;
   border: none;
-  outline: none;
+  border-radius: var(--border-radius);
   background: none;
   text-align: left;
+}
+
+.unitSpinner:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .unitSpinner:hover {
