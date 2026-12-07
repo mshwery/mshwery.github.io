@@ -1,9 +1,11 @@
 .main {
   display: flex;
-  min-width: 100vw;
+  width: 100%;
   min-height: 100vh;
   background-color: var(--background-color);
+  color: var(--title-color);
   align-items: flex-start;
+  font-feature-settings: 'cv01' 1, 'cv03' 1, 'cv04' 1;
 }
 
 .page {
@@ -25,7 +27,10 @@
 }
 
 .pageTitle {
-  font-size: 2.5rem;
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--title-color);
   margin: 0 1rem;
 }
 
@@ -34,22 +39,48 @@
   align-items: center;
   padding-top: 1rem;
   white-space: nowrap;
+  color: var(--title-color);
 }
 
 .pageHeader > svg {
   flex: none;
+  color: var(--accent-color);
 }
 
 .description {
-  font-size: 1.25rem;
-  line-height: 1.4;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--text-color);
+}
+
+.link {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-decoration-color: var(--underline-color);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--hoverTransition),
+    text-decoration-color var(--hoverTransition);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--link-hover-color);
+    text-decoration-color: var(--underline-hover-color);
+  }
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 .calculator {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 0px;
+  padding: 0;
   max-width: 400px;
   margin: 0 1rem;
 }
@@ -60,7 +91,7 @@
 }
 
 .section + .section {
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border-color);
 }
 
 .inputContainer {
@@ -80,8 +111,10 @@
   line-height: 4rem;
   height: 4rem;
   padding: 0;
-  background: white;
-  transition: border 150ms linear; 
+  background: var(--surface-color);
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+  transition: border 150ms linear;
 }
 
 .numberInput:focus-visible {
@@ -89,14 +122,16 @@
   outline-offset: 2px;
 }
 
-.numberInput::-webkit-inner-spin-button, 
-.numberInput::-webkit-outer-spin-button { 
+.numberInput::-webkit-inner-spin-button,
+.numberInput::-webkit-outer-spin-button {
   -webkit-appearance: none;
-  margin: 0; 
+  margin: 0;
 }
 
 .label {
   font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted-color);
   display: flex;
 }
 
@@ -115,7 +150,8 @@
   text-align: right;
   font-style: italic;
   margin-bottom: 0;
-  font-size: .9rem;
+  font-size: 0.9rem;
+  color: var(--muted-color);
 }
 
 .pills {
@@ -125,8 +161,8 @@
 
 .pill {
   appearance: none;
-  border: none;
-  margin-right: .5rem;
+  border: 1px solid transparent;
+  margin-right: 0.5rem;
   cursor: pointer;
   border-radius: 999px;
   height: 3rem;
@@ -134,10 +170,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 .5rem;
-  background-color: white;
+  padding: 0 0.5rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--surface-color);
   color: var(--text-color);
-  /* background-color: var(--background-color); */
+  transition: background-color var(--hoverTransition),
+    color var(--hoverTransition), border-color var(--hoverTransition);
 }
 
 .pill:focus-visible {
@@ -147,12 +186,17 @@
 
 .pill.selected {
   color: var(--accent-color);
-  background-color: var(--background-color);
+  background-color: var(--surface-subtle);
+  border-color: var(--border-color);
+  font-weight: 500;
 }
 
-.pill:hover {
-  color: white;
-  background-color: var(--accent-color);
+@media (hover: hover) {
+  .pill:hover {
+    color: var(--accent-contrast);
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+  }
 }
 
 .pill:last-of-type {
@@ -172,6 +216,7 @@
   border-radius: var(--border-radius);
   background: none;
   text-align: left;
+  transition: color var(--hoverTransition);
 }
 
 .unitSpinner:focus-visible {
@@ -179,8 +224,10 @@
   outline-offset: 2px;
 }
 
-.unitSpinner:hover {
-  color: #0a2540;
+@media (hover: hover) {
+  .unitSpinner:hover {
+    color: var(--accent-hover-color);
+  }
 }
 
 @media only screen and (max-width: 600px) {
@@ -190,7 +237,7 @@
     margin: 0 auto;
     max-width: 95vw;
   }
-  
+
   .pageIntro {
     margin: auto;
   }

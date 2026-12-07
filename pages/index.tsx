@@ -1,15 +1,78 @@
 import Head from 'next/head'
-import Link from '../components/Link'
+import NextLink from 'next/link'
 import styles from '../styles/Home.module.css'
 
+interface WorkItem {
+  company: string
+  role: string
+  period: string
+}
+
+interface ProjectItem {
+  name: string
+  description: string
+  href: string
+  external: boolean
+}
+
+interface SocialLink {
+  label: string
+  href: string
+}
+
 const SITE_URL = 'https://www.mattshwery.com/'
-const PAGE_TITLE = 'Matt Shwery – Software Engineering, JavaScript and design'
+const PAGE_TITLE = 'Matt Shwery'
 const PAGE_DESCRIPTION =
-  'Matt Shwery is a full-stack software engineer focused on software engineering, JavaScript, and design.'
+  'Engineer and builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at SpaceXAI, by way of Cursor and Koala.'
+const OG_IMAGE = 'https://www.mattshwery.com/og-image.png'
+
+const WORK: readonly WorkItem[] = [
+  {
+    company: 'SpaceXAI',
+    role: 'Principal Engineer',
+    period: '2026–Present',
+  },
+  {
+    company: 'Cursor',
+    role: 'Software Engineer',
+    period: '2025–2026',
+  },
+  {
+    company: 'Koala',
+    role: 'Co-founder (acquired by Cursor)',
+    period: '2022–2025',
+  },
+  {
+    company: 'Segment',
+    role: 'Senior Principal Engineer',
+    period: '2018–2022',
+  },
+]
+
+const PROJECTS: readonly ProjectItem[] = [
+  {
+    name: 'Brew Ratio',
+    description: 'Coffee-to-water ratio calculator',
+    href: '/brew-ratio',
+    external: false,
+  },
+  {
+    name: 'Minimalist',
+    description: 'A to-do list, built before everyone built one',
+    href: 'https://www.getminimalist.com/',
+    external: true,
+  },
+]
+
+const SOCIAL_LINKS: readonly SocialLink[] = [
+  { label: 'GitHub', href: 'https://github.com/mshwery' },
+  { label: 'X', href: 'https://x.com/mshwery' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mshwery' },
+]
 
 export default function Home() {
   return (
-    <div className={styles.container}>
+    <div className={styles.page}>
       <Head>
         <title>{PAGE_TITLE}</title>
         <meta name="description" content={PAGE_DESCRIPTION} />
@@ -18,26 +81,93 @@ export default function Home() {
         <meta property="og:description" content={PAGE_DESCRIPTION} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={SITE_URL} />
-        <meta name="twitter:card" content="summary" />
+        <meta property="og:image" content={OG_IMAGE} key="og:image" />
+        <meta property="og:image:width" content="1200" key="og:image:width" />
+        <meta property="og:image:height" content="630" key="og:image:height" />
+        <meta
+          property="og:image:alt"
+          content="Matt Shwery — Engineer and builder in San Francisco"
+        />
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+          key="twitter:card"
+        />
         <meta name="twitter:site" content="@mshwery" />
         <meta name="twitter:creator" content="@mshwery" />
         <meta name="twitter:title" content={PAGE_TITLE} />
         <meta name="twitter:description" content={PAGE_DESCRIPTION} />
+        <meta name="twitter:image" content={OG_IMAGE} key="twitter:image" />
       </Head>
 
       <main className={styles.main}>
-        <h1 className={styles.title}>
-          Hi! I&apos;m Matt Shwery, a full-stack software engineer.
-        </h1>
+        <header>
+          <h1 className={styles.name}>Matt Shwery</h1>
+          <p className={styles.bio}>{PAGE_DESCRIPTION}</p>
+        </header>
 
-        <div className={styles.links}>
-          <Link className={styles.link} href="https://github.com/mshwery">GitHub</Link>
-          <Link className={styles.link} href="https://twitter.com/mshwery">Twitter</Link>
-          <Link className={styles.link} href="https://www.linkedin.com/in/mshwery/">LinkedIn</Link>
-          <Link className={styles.link} href="/brew-ratio">Brew Ratio</Link>
-          <Link className={styles.link} href="https://www.getminimalist.com/">Minimalist</Link>
-          <Link className={styles.link} href="https://getkoala.com/">Koala</Link>
-        </div>
+        <section className={styles.section} aria-labelledby="work-heading">
+          <h2 id="work-heading" className={styles.sectionLabel}>
+            Work
+          </h2>
+          <ul className={styles.rowList}>
+            {WORK.map((item) => (
+              <li key={item.company} className={styles.workRow}>
+                <span className={styles.rowLeft}>
+                  <span className={styles.rowTitle}>{item.company}</span>
+                  <span className={styles.rowDesc}>{item.role}</span>
+                </span>
+                <span className={styles.rowMeta}>{item.period}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={styles.section} aria-labelledby="projects-heading">
+          <h2 id="projects-heading" className={styles.sectionLabel}>
+            Projects
+          </h2>
+          <ul className={styles.rowList}>
+            {PROJECTS.map((project) => (
+              <li key={project.name} className={styles.projectRow}>
+                <span className={styles.rowLeft}>
+                  {project.external ? (
+                    <a
+                      href={project.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.projectLink}
+                    >
+                      {project.name}
+                    </a>
+                  ) : (
+                    <NextLink href={project.href} className={styles.projectLink}>
+                      {project.name}
+                    </NextLink>
+                  )}
+                  <span className={styles.rowDesc}>{project.description}</span>
+                </span>
+                <span className={styles.rowMeta} aria-hidden="true">
+                  {project.external ? '↗' : '→'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <footer className={styles.footer} aria-label="Links">
+          {SOCIAL_LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.footerLink}
+            >
+              {link.label}
+            </a>
+          ))}
+        </footer>
       </main>
     </div>
   )

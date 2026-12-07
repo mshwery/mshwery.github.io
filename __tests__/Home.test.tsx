@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import Home from '../pages/index'
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('Home page', () => {
+  it('renders name, intro, work history, projects, and social links', () => {
+    render(<Home />)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Matt Shwery'
+    )
+    expect(
+      screen.getByText(/Engineer and builder in San Francisco/i)
+    ).toBeInTheDocument()
+
+    expect(screen.getByText('SpaceXAI')).toBeInTheDocument()
+    expect(screen.getByText('Cursor')).toBeInTheDocument()
+    expect(screen.getByText('Koala')).toBeInTheDocument()
+    expect(screen.getByText('Segment')).toBeInTheDocument()
+
+    expect(screen.getByRole('link', { name: 'Brew Ratio' })).toHaveAttribute(
+      'href',
+      '/brew-ratio'
+    )
+    expect(screen.getByRole('link', { name: 'Minimalist' })).toHaveAttribute(
+      'href',
+      'https://www.getminimalist.com/'
+    )
+    expect(
+      screen.queryByRole('link', { name: /koala/i })
+    ).not.toBeInTheDocument()
+
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/mshwery'
+    )
+    expect(screen.getByRole('link', { name: 'X' })).toHaveAttribute(
+      'href',
+      'https://x.com/mshwery'
+    )
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/mshwery'
+    )
+  })
+})
