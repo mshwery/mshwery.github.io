@@ -14,7 +14,7 @@ describe('Home page', () => {
       'Matt Shwery'
     )
     expect(
-      screen.getByText(/Engineer and builder in San Francisco/i)
+      screen.getByText(/Software engineer and product builder in San Francisco/i)
     ).toBeInTheDocument()
 
     const spacexsiLink = screen.getByRole('link', { name: 'SpaceXSI' })
@@ -29,6 +29,16 @@ describe('Home page', () => {
     expect(screen.getByText('Cursor')).toBeInTheDocument()
     expect(screen.getByText('Koala')).toBeInTheDocument()
     expect(screen.getByText('Segment')).toBeInTheDocument()
+
+    const projectsSection = screen.getByRole('region', { name: 'Projects' })
+    const projectArrows = projectsSection.querySelectorAll('svg')
+    expect(projectArrows).toHaveLength(2)
+    projectArrows.forEach((svg) => {
+      expect(svg).toHaveAttribute('width', '14')
+      expect(svg).toHaveAttribute('height', '14')
+      expect(svg).toHaveAttribute('viewBox', '0 0 14 14')
+      expect(svg.parentElement).toHaveAttribute('aria-hidden', 'true')
+    })
 
     expect(screen.getByRole('link', { name: 'Brew Ratio' })).toHaveAttribute(
       'href',
