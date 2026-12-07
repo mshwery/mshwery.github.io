@@ -17,7 +17,13 @@ describe('Home page', () => {
       screen.getByText(/Engineer and builder in San Francisco/i)
     ).toBeInTheDocument()
 
-    expect(screen.getByText('SpaceXSI')).toBeInTheDocument()
+    const spacexsiLinks = screen.getAllByRole('link', { name: 'SpaceXSI' })
+    expect(spacexsiLinks).toHaveLength(2)
+    for (const link of spacexsiLinks) {
+      expect(link).toHaveAttribute('href', 'https://spacexsi.com/')
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
     expect(screen.getByText('Cursor')).toBeInTheDocument()
     expect(screen.getByText('Koala')).toBeInTheDocument()
     expect(screen.getByText('Segment')).toBeInTheDocument()
@@ -41,7 +47,7 @@ describe('Home page', () => {
       'href',
       'https://github.com/mshwery'
     )
-    expect(screen.getByRole('link', { name: 'X' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'X (Twitter)' })).toHaveAttribute(
       'href',
       'https://x.com/mshwery'
     )
