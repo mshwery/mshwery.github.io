@@ -1,6 +1,12 @@
+import { useEffect, useState } from 'react'
 import type { AppProps } from 'next/app'
 import { Inter } from 'next/font/google'
 import Head from 'next/head'
+import { useRouter } from 'next/router'
+import {
+  isBrewRatioPath,
+  loadRandomizedCoffeeRingFavicon,
+} from '../lib/coffeeRingFavicon'
 import '../styles/globals.css'
 
 const inter = Inter({
@@ -24,10 +30,58 @@ const inter = Inter({
 const DEFAULT_OG_IMAGE = 'https://www.mattshwery.com/og-image.png'
 
 function MyApp({ Component, pageProps }: AppProps) {
+  const { pathname } = useRouter()
+  const isBrewRatio = isBrewRatioPath(pathname)
+  const [dynamicFavicon, setDynamicFavicon] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (isBrewRatio || dynamicFavicon) {
+      return
+    }
+    return loadRandomizedCoffeeRingFavicon(setDynamicFavicon)
+  }, [isBrewRatio, dynamicFavicon])
+
   return (
     <div className={`${inter.variable} ${inter.className}`}>
       <Head>
-        <link rel="icon" href="/favicon.ico" key="favicon" />
+        {!isBrewRatio && dynamicFavicon && (
+          <link
+            rel="icon"
+            type="image/png"
+            sizes="64x64"
+            href={dynamicFavicon}
+            key="favicon"
+          />
+        )}
+        {!isBrewRatio && !dynamicFavicon && (
+          <link rel="icon" href="/favicon.ico" key="favicon" />
+        )}
+        {!isBrewRatio && !dynamicFavicon && (
+          <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/favicon-32x32.png"
+            key="favicon-32"
+          />
+        )}
+        {!isBrewRatio && !dynamicFavicon && (
+          <link
+            rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="/favicon-16x16.png"
+            key="favicon-16"
+          />
+        )}
+        {!isBrewRatio && (
+          <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/apple-touch-icon.png"
+            key="apple-touch-icon"
+          />
+        )}
         <meta
           name="theme-color"
           content="#FAF8F3"
