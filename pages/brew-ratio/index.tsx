@@ -22,21 +22,31 @@ function BrewRatio() {
         <link rel="canonical" href={PAGE_URL} />
         <link rel="icon" href="/brew-ratio/favicon.ico" key="favicon" />
         <link
-          rel="apple-touch-icon"
-          sizes="180x180"
-          href="/brew-ratio/apple-touch-icon.png"
-        />
-        <link
           rel="icon"
           type="image/png"
           sizes="32x32"
           href="/brew-ratio/favicon-32x32.png"
+          key="favicon-32"
         />
         <link
           rel="icon"
           type="image/png"
           sizes="16x16"
           href="/brew-ratio/favicon-16x16.png"
+          key="favicon-16"
+        />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          sizes="any"
+          href="/brew-ratio/favicon.svg"
+          key="favicon-svg"
+        />
+        <link
+          rel="apple-touch-icon"
+          sizes="180x180"
+          href="/brew-ratio/apple-touch-icon.png"
+          key="apple-touch-icon"
         />
         <link rel="manifest" href="/brew-ratio/site.webmanifest" />
         <link
@@ -44,7 +54,6 @@ function BrewRatio() {
           href="/brew-ratio/safari-pinned-tab.svg"
           color="#8f4e20"
         />
-        <meta name="msapplication-TileColor" content="#8f4e20" />
         <meta
           name="twitter:card"
           content="summary_large_image"
