@@ -1,0 +1,27 @@
+# Matt Shwery
+
+> Software engineer and product builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at [SpaceXSI](https://spacexsi.com/), by way of Cursor and Koala.
+
+## Work
+
+- **SpaceXSI**: Principal Engineer, 2026–Present
+- **Cursor**: Software Engineer, 2025–2026
+- **Koala**: Co-founder (acquired by Cursor), 2022–2025
+- **Segment**: Senior Principal Engineer, 2018–2022
+
+## Projects
+
+- [Brew Ratio](https://www.mattshwery.com/brew-ratio): Coffee-to-water ratio calculator
+- [Minimalist](https://www.getminimalist.com/): Simple shareable to-dos, built eons ago
+
+## Links
+
+- [GitHub](https://github.com/mshwery)
+- [X (Twitter)](https://x.com/mshwery)
+- [LinkedIn](https://www.linkedin.com/in/mshwery)
+
+## Pages
+
+- [Home](https://www.mattshwery.com/): Personal site of Matt Shwery — bio, work history, projects, and links.
+- [Brew Ratio](https://www.mattshwery.com/brew-ratio): A simple coffee calculator to help you make the best cup of coffee with the tools you have.
+- [Brew Ratio Privacy Policy](https://www.mattshwery.com/brew-ratio/privacy-policy): Privacy policy for Brew Ratio, a static browser-based coffee ratio calculator by Matt Shwery that runs locally and collects no personal data.
