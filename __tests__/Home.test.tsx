@@ -17,7 +17,7 @@ describe('Home page', () => {
       screen.getByText(/Engineer and builder in San Francisco/i)
     ).toBeInTheDocument()
 
-    expect(screen.getByText('SpaceXAI')).toBeInTheDocument()
+    expect(screen.getByText('SpaceXSI')).toBeInTheDocument()
     expect(screen.getByText('Cursor')).toBeInTheDocument()
     expect(screen.getByText('Koala')).toBeInTheDocument()
     expect(screen.getByText('Segment')).toBeInTheDocument()

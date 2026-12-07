@@ -23,12 +23,12 @@ interface SocialLink {
 const SITE_URL = 'https://www.mattshwery.com/'
 const PAGE_TITLE = 'Matt Shwery'
 const PAGE_DESCRIPTION =
-  'Engineer and builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at SpaceXAI, by way of Cursor and Koala.'
+  'Engineer and builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at SpaceXSI, by way of Cursor and Koala.'
 const OG_IMAGE = 'https://www.mattshwery.com/og-image.png'
 
 const WORK: readonly WorkItem[] = [
   {
-    company: 'SpaceXAI',
+    company: 'SpaceXSI',
     role: 'Principal Engineer',
     period: '2026–Present',
   },
