@@ -1,12 +1,31 @@
 import type { AppProps } from 'next/app'
+import { Inter } from 'next/font/google'
 import Head from 'next/head'
 import '../styles/globals.css'
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'optional',
+  adjustFontFallback: true,
+  variable: '--font-inter',
+  fallback: [
+    '-apple-system',
+    'BlinkMacSystemFont',
+    'Segoe UI',
+    'Roboto',
+    'Oxygen',
+    'Ubuntu',
+    'Cantarell',
+    'Helvetica Neue',
+    'sans-serif',
+  ],
+})
 
 const DEFAULT_OG_IMAGE = 'https://www.mattshwery.com/og-image.png'
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-    <>
+    <div className={`${inter.variable} ${inter.className}`}>
       <Head>
         <link rel="icon" href="/favicon.ico" key="favicon" />
         <meta
@@ -44,7 +63,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         />
       </Head>
       <Component {...pageProps} />
-    </>
+    </div>
   )
 }
 

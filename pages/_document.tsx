@@ -1,20 +1,15 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 
+const CRITICAL_THEME_CSS =
+  ':root{color-scheme:light dark}html{scrollbar-gutter:stable}html,body{margin:0;padding:0;background-color:#faf8f3;color:#1c1b1a}@media (prefers-color-scheme:dark){html,body{background-color:#161514;color:#ede8df}}'
+
 class MyDocument extends Document {
   render() {
     return (
       <Html lang="en">
         <Head>
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
-            crossOrigin="anonymous"
-          />
-          <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-            rel="stylesheet"
-          />
+          <meta name="color-scheme" content="light dark" />
+          <style dangerouslySetInnerHTML={{ __html: CRITICAL_THEME_CSS }} />
         </Head>
         <body>
           <Main />
