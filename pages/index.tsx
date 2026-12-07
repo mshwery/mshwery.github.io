@@ -6,7 +6,6 @@ interface WorkItem {
   company: string
   role: string
   period: string
-  href?: string
 }
 
 interface ProjectItem {
@@ -34,7 +33,6 @@ const WORK: readonly WorkItem[] = [
     company: 'SpaceXSI',
     role: 'Principal Engineer',
     period: '2026–Present',
-    href: SPACEXSI_URL,
   },
   {
     company: 'Cursor',
@@ -131,18 +129,7 @@ export default function Home() {
             {WORK.map((item) => (
               <li key={item.company} className={styles.workRow}>
                 <span className={styles.rowLeft}>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.workLink}
-                    >
-                      {item.company}
-                    </a>
-                  ) : (
-                    <span className={styles.rowTitle}>{item.company}</span>
-                  )}
+                  <span className={styles.rowTitle}>{item.company}</span>
                   <span className={styles.rowDesc}>{item.role}</span>
                 </span>
                 <span className={styles.rowMeta}>{item.period}</span>

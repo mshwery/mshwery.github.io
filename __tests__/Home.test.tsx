@@ -17,13 +17,15 @@ describe('Home page', () => {
       screen.getByText(/Engineer and builder in San Francisco/i)
     ).toBeInTheDocument()
 
-    const spacexsiLinks = screen.getAllByRole('link', { name: 'SpaceXSI' })
-    expect(spacexsiLinks).toHaveLength(2)
-    for (const link of spacexsiLinks) {
-      expect(link).toHaveAttribute('href', 'https://spacexsi.com/')
-      expect(link).toHaveAttribute('target', '_blank')
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    }
+    const spacexsiLink = screen.getByRole('link', { name: 'SpaceXSI' })
+    expect(spacexsiLink).toHaveAttribute('href', 'https://spacexsi.com/')
+    expect(spacexsiLink).toHaveAttribute('target', '_blank')
+    expect(spacexsiLink).toHaveAttribute('rel', 'noopener noreferrer')
+
+    const workSection = screen.getByRole('region', { name: 'Work' })
+    expect(workSection).toHaveTextContent('SpaceXSI')
+    expect(workSection.querySelector('a')).toBeNull()
+
     expect(screen.getByText('Cursor')).toBeInTheDocument()
     expect(screen.getByText('Koala')).toBeInTheDocument()
     expect(screen.getByText('Segment')).toBeInTheDocument()
