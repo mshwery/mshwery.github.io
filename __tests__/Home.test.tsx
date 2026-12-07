@@ -41,7 +41,7 @@ describe('Home page', () => {
       'href',
       'https://github.com/mshwery'
     )
-    expect(screen.getByRole('link', { name: 'X' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'X (Twitter)' })).toHaveAttribute(
       'href',
       'https://x.com/mshwery'
     )

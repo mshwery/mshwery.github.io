@@ -66,7 +66,7 @@ const PROJECTS: readonly ProjectItem[] = [
 
 const SOCIAL_LINKS: readonly SocialLink[] = [
   { label: 'GitHub', href: 'https://github.com/mshwery' },
-  { label: 'X', href: 'https://x.com/mshwery' },
+  { label: 'X (Twitter)', href: 'https://x.com/mshwery' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mshwery' },
 ]
 
