@@ -96,9 +96,6 @@ function BrewRatio() {
                 Matt Shwery
               </Link>
             </span>
-            <Link className={styles.footerLink} href="/brew-ratio/privacy-policy">
-              Privacy
-            </Link>
           </footer>
         </div>
       </main>

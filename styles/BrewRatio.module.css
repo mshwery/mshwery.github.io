@@ -460,34 +460,8 @@
   border-top: 1px solid var(--border-color);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
   font-size: 0.875rem;
   color: var(--muted-color);
-}
-
-.footerLink {
-  color: var(--muted-color);
-  text-decoration: underline;
-  text-decoration-color: var(--underline-color);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: color var(--hoverTransition),
-    text-decoration-color var(--hoverTransition);
-}
-
-@media (hover: hover) {
-  .footerLink:hover {
-    color: var(--title-color);
-    text-decoration-color: var(--underline-hover-color);
-  }
-}
-
-.footerLink:focus-visible {
-  outline: 2px solid var(--accent-color);
-  outline-offset: 3px;
-  border-radius: 3px;
 }
 
 .srOnly {
