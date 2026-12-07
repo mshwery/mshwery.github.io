@@ -31,6 +31,9 @@ describe('Home page', () => {
       'https://www.getminimalist.com/'
     )
     expect(
+      screen.getByText('Simple shareable to-dos, built eons ago')
+    ).toBeInTheDocument()
+    expect(
       screen.queryByRole('link', { name: /koala/i })
     ).not.toBeInTheDocument()
 

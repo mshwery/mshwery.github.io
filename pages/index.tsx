@@ -58,7 +58,7 @@ const PROJECTS: readonly ProjectItem[] = [
   },
   {
     name: 'Minimalist',
-    description: 'A to-do list, built before everyone built one',
+    description: 'Simple shareable to-dos, built eons ago',
     href: 'https://www.getminimalist.com/',
     external: true,
   },
