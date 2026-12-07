@@ -1,254 +1,489 @@
 import * as React from 'react'
 import classnames from 'clsx'
-import convertUnits from 'convert-units'
+import { Check, Link2 } from 'react-feather'
 import Card from './Card'
+import {
+  BEAN_UNITS,
+  BREW_PRESETS,
+  RATIOS,
+  UNIT_LABELS,
+  WATER_UNITS,
+  buildPresetRecipe,
+  calculateBeansFromWater,
+  calculateWaterFromBeans,
+  convertAmount,
+  formatAmount,
+  getDefaultRecipeState,
+  getNextUnit,
+  getPresetById,
+  parseRecipeFromSearch,
+  serializeRecipeToSearch,
+} from '../lib/brewRatio'
+import type {
+  BrewPreset,
+  RatioOption,
+  RecipeState,
+} from '../lib/brewRatio'
 import styles from '../styles/BrewRatio.module.css'
 
-type Unit = 'g' | 'Tbs' | 'oz' | 'fl-oz' | 'cup'
-type BeanUnit = Exclude<Unit, 'fl-oz' | 'cup'>
-type WaterUnit = Exclude<Unit, 'Tbs' | 'oz'>
+const COPY_FEEDBACK_MS = 2000
 
-const beanUnits: Array<BeanUnit> = ['g', 'Tbs', 'oz']
-const waterUnits: Array<WaterUnit> = ['g', 'fl-oz', 'cup']
-
-const unitMap: Record<Unit, string> = {
-  'g': 'g',
-  'Tbs': 'tbsp',
-  'oz': 'oz',
-  'cup': 'cups',
-  'fl-oz': 'fl oz'
+interface CalculatorState extends RecipeState {
+  beanInput: string
+  waterInput: string
 }
 
-function getNextUnit<T extends Unit>(array: T[], currentItem: T): T {
-  const nextIndex = array.findIndex(unit => unit === currentItem) + 1
-  const maxIndex = array.length - 1
-  const index = nextIndex > maxIndex ? 0 : nextIndex
-  return array[index]
+function toCalculatorState(recipe: RecipeState): CalculatorState {
+  return {
+    ...recipe,
+    beanInput: formatAmount(recipe.beanAmount),
+    waterInput: formatAmount(recipe.waterAmount),
+  }
 }
 
-const massUnits = convertUnits().possibilities('mass')
+function replaceUrlWithRecipe(recipe: RecipeState): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  const query = serializeRecipeToSearch(recipe)
+  const nextUrl = query
+    ? `${window.location.pathname}?${query}${window.location.hash}`
+    : `${window.location.pathname}${window.location.hash}`
+  window.history.replaceState(null, '', nextUrl)
+}
 
-/**
- * Convert an amount from one unit to another.
- * Handles rough conversion from mass to volume and back, based on the `type`
- */
-function convert(amount: number, from: Unit, to: Unit, type: 'water' | 'beans') {
-  const newAmount = convertUnits(amount).from(from)
-  if (newAmount.possibilities().includes(to)) {
-    return newAmount.to(to)
+function buildShareableUrl(recipe: RecipeState): string {
+  const query = serializeRecipeToSearch(recipe)
+  if (typeof window === 'undefined') {
+    return query ? `?${query}` : ''
+  }
+  const base = `${window.location.origin}${window.location.pathname}`
+  return query ? `${base}?${query}` : base
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === 'function'
+  ) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // Fall through to execCommand fallback.
+    }
   }
 
-  const fromMass = massUnits.includes(from)
-  let anchorUnit: Parameters<ReturnType<typeof convertUnits>['to']>[0]
-  let anchor: number
-
-  if (type === 'water') {
-    // water is roughly 1 gram to 1 ml
-    anchor = newAmount.to(fromMass ? 'g' : 'ml')
-    anchorUnit = fromMass ? 'ml' : 'g'
-  } else {
-    // coffee is roughly 4-7 grams per Tbs, so let's assume 5 for simplicity
-    anchor = newAmount.to(fromMass ? 'g' : 'Tbs')
-    anchor = fromMass ? anchor / 5 : anchor * 5
-    anchorUnit = fromMass ? 'Tbs' : 'g'
+  if (typeof document === 'undefined') {
+    return false
   }
 
-  return convertUnits(anchor).from(anchorUnit).to(to)
-}
-
-const ratios = ['1:15', '1:16', '1:17', '1:18'] as const
-const defaultRatio = ratios[2]
-const defaultBeansGrams = 30
-
-function parseRatio(ratio: string): number {
-  const [, multiplier] = ratio.split(':')
-  return Number(multiplier)
-}
-
-const defaultWaterGrams = defaultBeansGrams * parseRatio(defaultRatio)
-
-function formatAmount(amount: number | null): string {
-  if (amount === null || !Number.isFinite(amount)) {
-    return ''
+  try {
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    textarea.setAttribute('readonly', '')
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
+    textarea.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(textarea)
+    return ok
+  } catch {
+    return false
   }
-  return String(Number(amount.toFixed(2)))
 }
 
 const BrewRatioCalculator: React.FC = () => {
   const ratioLabelId = React.useId()
   const beansInputId = React.useId()
   const waterInputId = React.useId()
-  const [beanUnit, setBeanUnit] = React.useState<BeanUnit>('g')
-  const [waterUnit, setWaterUnit] = React.useState<WaterUnit>('g')
-  const [beanAmount, setBeanAmount] = React.useState<number | null>(defaultBeansGrams)
-  const [waterAmount, setWaterAmount] = React.useState<number | null>(defaultWaterGrams)
-  const [beanInput, setBeanInput] = React.useState<string>(String(defaultBeansGrams))
-  const [waterInput, setWaterInput] = React.useState<string>(String(defaultWaterGrams))
-  const [selectedRatio, setRatio] = React.useState<string>(defaultRatio)
 
-  const updateWater = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = event.target.value
-    if (raw.trim() === '') {
-      setWaterInput('')
-      setWaterAmount(null)
-      setBeanAmount(null)
-      setBeanInput('')
-      return
-    }
-    const amount = Number(raw)
-    if (!Number.isFinite(amount) || amount < 0) {
-      return
-    }
-    const ratio = parseRatio(selectedRatio)
-    const gramsOfWater = convert(amount, waterUnit, 'g', 'water')
-    const gramsOfBeans = Math.round(gramsOfWater / ratio)
-    const beans = convert(gramsOfBeans, 'g', beanUnit, 'beans')
-    if (!Number.isFinite(beans)) {
-      return
-    }
-    setWaterInput(raw)
-    setWaterAmount(amount)
-    setBeanAmount(beans)
-    setBeanInput(formatAmount(beans))
-  }, [selectedRatio, beanUnit, waterUnit])
+  const [state, setState] = React.useState<CalculatorState>(() =>
+    toCalculatorState(getDefaultRecipeState())
+  )
+  const [copyStatus, setCopyStatus] = React.useState<'idle' | 'copied'>('idle')
+  const copyTimerRef = React.useRef<number | null>(null)
 
-  const updateBeans = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = event.target.value
-    if (raw.trim() === '') {
-      setBeanInput('')
-      setBeanAmount(null)
-      setWaterAmount(null)
-      setWaterInput('')
-      return
+  React.useEffect(() => {
+    const applyFromLocation = () => {
+      const parsed = parseRecipeFromSearch(window.location.search)
+      if (parsed) {
+        setState(toCalculatorState(parsed))
+      }
     }
-    const amount = Number(raw)
-    if (!Number.isFinite(amount) || amount < 0) {
-      return
+
+    applyFromLocation()
+    window.addEventListener('popstate', applyFromLocation)
+    return () => {
+      window.removeEventListener('popstate', applyFromLocation)
     }
-    const ratio = parseRatio(selectedRatio)
-    const gramsOfBeans = convert(amount, beanUnit, 'g', 'beans')
-    const gramsOfWater = Math.round(gramsOfBeans * ratio)
-    const water = convert(gramsOfWater, 'g', waterUnit, 'water')
-    if (!Number.isFinite(water)) {
-      return
+  }, [])
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
     }
-    setBeanInput(raw)
-    setBeanAmount(amount)
-    setWaterAmount(water)
-    setWaterInput(formatAmount(water))
-  }, [selectedRatio, beanUnit, waterUnit])
+  }, [])
+
+  const commitState = React.useCallback((next: CalculatorState) => {
+    setState(next)
+    replaceUrlWithRecipe(next)
+  }, [])
+
+  const applyPreset = React.useCallback(
+    (preset: BrewPreset) => {
+      const nextRecipe = buildPresetRecipe(
+        preset,
+        state.beanUnit,
+        state.waterUnit
+      )
+      commitState(toCalculatorState(nextRecipe))
+    },
+    [commitState, state.beanUnit, state.waterUnit]
+  )
+
+  const updateWater = React.useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const raw = event.target.value
+      if (raw.trim() === '') {
+        commitState({
+          ...state,
+          beanAmount: null,
+          waterAmount: null,
+          beanInput: '',
+          waterInput: '',
+          activePreset: null,
+        })
+        return
+      }
+      const amount = Number(raw)
+      if (!Number.isFinite(amount) || amount < 0) {
+        return
+      }
+      const beans = calculateBeansFromWater(
+        amount,
+        state.waterUnit,
+        state.beanUnit,
+        state.ratio
+      )
+      if (!Number.isFinite(beans)) {
+        return
+      }
+      commitState({
+        ...state,
+        waterAmount: amount,
+        waterInput: raw,
+        beanAmount: beans,
+        beanInput: formatAmount(beans),
+        activePreset: null,
+      })
+    },
+    [commitState, state]
+  )
+
+  const updateBeans = React.useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const raw = event.target.value
+      if (raw.trim() === '') {
+        commitState({
+          ...state,
+          beanAmount: null,
+          waterAmount: null,
+          beanInput: '',
+          waterInput: '',
+          activePreset: null,
+        })
+        return
+      }
+      const amount = Number(raw)
+      if (!Number.isFinite(amount) || amount < 0) {
+        return
+      }
+      const water = calculateWaterFromBeans(
+        amount,
+        state.beanUnit,
+        state.waterUnit,
+        state.ratio
+      )
+      if (!Number.isFinite(water)) {
+        return
+      }
+      commitState({
+        ...state,
+        beanAmount: amount,
+        beanInput: raw,
+        waterAmount: water,
+        waterInput: formatAmount(water),
+        activePreset: null,
+      })
+    },
+    [commitState, state]
+  )
 
   const cycleBeanUnit = React.useCallback(() => {
-    const unit = getNextUnit(beanUnits, beanUnit)
-    setBeanUnit(unit)
-    if (beanAmount !== null) {
-      const amount = convert(beanAmount, beanUnit, unit, 'beans')
-      setBeanAmount(amount)
-      setBeanInput(formatAmount(amount))
+    const nextUnit = getNextUnit(BEAN_UNITS, state.beanUnit)
+    if (state.beanAmount === null) {
+      commitState({
+        ...state,
+        beanUnit: nextUnit,
+      })
+      return
     }
-  }, [beanAmount, beanUnit])
+    const converted = convertAmount(
+      state.beanAmount,
+      state.beanUnit,
+      nextUnit,
+      'beans'
+    )
+    commitState({
+      ...state,
+      beanUnit: nextUnit,
+      beanAmount: converted,
+      beanInput: formatAmount(converted),
+    })
+  }, [commitState, state])
 
   const cycleWaterUnit = React.useCallback(() => {
-    const unit = getNextUnit(waterUnits, waterUnit)
-    setWaterUnit(unit)
-    if (waterAmount !== null) {
-      const amount = convert(waterAmount, waterUnit, unit, 'water')
-      setWaterAmount(amount)
-      setWaterInput(formatAmount(amount))
+    const nextUnit = getNextUnit(WATER_UNITS, state.waterUnit)
+    if (state.waterAmount === null) {
+      commitState({
+        ...state,
+        waterUnit: nextUnit,
+      })
+      return
     }
-  }, [waterAmount, waterUnit])
+    const converted = convertAmount(
+      state.waterAmount,
+      state.waterUnit,
+      nextUnit,
+      'water'
+    )
+    commitState({
+      ...state,
+      waterUnit: nextUnit,
+      waterAmount: converted,
+      waterInput: formatAmount(converted),
+    })
+  }, [commitState, state])
 
-  const updateRatio = React.useCallback((newRatio: string) => {
-    setRatio(newRatio)
-    if (beanAmount !== null) {
-      const ratio = parseRatio(newRatio)
-      const gramsOfBeans = convert(beanAmount, beanUnit, 'g', 'beans')
-      const gramsOfWater = Math.round(gramsOfBeans * ratio)
-      const water = convert(gramsOfWater, 'g', waterUnit, 'water')
-      setWaterAmount(water)
-      setWaterInput(formatAmount(water))
+  const updateRatio = React.useCallback(
+    (newRatio: RatioOption) => {
+      if (state.beanAmount === null) {
+        commitState({
+          ...state,
+          ratio: newRatio,
+          activePreset: null,
+        })
+        return
+      }
+      const water = calculateWaterFromBeans(
+        state.beanAmount,
+        state.beanUnit,
+        state.waterUnit,
+        newRatio
+      )
+      commitState({
+        ...state,
+        ratio: newRatio,
+        waterAmount: water,
+        waterInput: formatAmount(water),
+        activePreset: null,
+      })
+    },
+    [commitState, state]
+  )
+
+  const handleCopyLink = React.useCallback(async () => {
+    const url = buildShareableUrl(state)
+    const copied = await copyTextToClipboard(url)
+    if (copied) {
+      setCopyStatus('copied')
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopyStatus('idle')
+        copyTimerRef.current = null
+      }, COPY_FEEDBACK_MS)
     }
-  }, [beanAmount, beanUnit, waterUnit])
+  }, [state])
 
-  const nextBeanUnit = getNextUnit(beanUnits, beanUnit)
-  const nextWaterUnit = getNextUnit(waterUnits, waterUnit)
+  const nextBeanUnit = getNextUnit(BEAN_UNITS, state.beanUnit)
+  const nextWaterUnit = getNextUnit(WATER_UNITS, state.waterUnit)
+  const activePresetObj = getPresetById(state.activePreset)
+
+  const summaryParts: string[] = []
+  if (activePresetObj) {
+    summaryParts.push(activePresetObj.label)
+  }
+  summaryParts.push(state.ratio)
+  if (state.beanAmount !== null && state.waterAmount !== null) {
+    summaryParts.push(
+      `${formatAmount(state.beanAmount)} ${UNIT_LABELS[state.beanUnit]} / ${formatAmount(state.waterAmount)} ${UNIT_LABELS[state.waterUnit]}`
+    )
+  }
 
   return (
-    <Card className={styles.calculator}>
-      <div className={classnames(styles.section, styles.ratio)}>
-        <span id={ratioLabelId} className={classnames(styles.label, styles.inline)}>Ratio</span>
-        <div
-          role="group"
-          aria-labelledby={ratioLabelId}
-          className={classnames(styles.inputContainer, styles.inline, styles.pills)}
-        >
-          {ratios.map(ratio => (
+    <div className={styles.calculatorStack}>
+      <div
+        role="group"
+        aria-label="Brew method presets"
+        className={styles.presets}
+      >
+        {BREW_PRESETS.map((preset) => {
+          const isSelected = state.activePreset === preset.id
+          return (
             <button
               type="button"
-              key={ratio}
-              aria-pressed={ratio === selectedRatio}
-              className={classnames(styles.pill, { [styles.selected]: ratio === selectedRatio })}
-              onClick={() => updateRatio(ratio)}
+              key={preset.id}
+              aria-pressed={isSelected}
+              className={classnames(styles.presetPill, {
+                [styles.presetSelected]: isSelected,
+              })}
+              onClick={() => applyPreset(preset)}
             >
-              {ratio}
+              {preset.label}
             </button>
-          ))}
-        </div>
-      </div>
-      
-      <div className={styles.section}>
-        <label htmlFor={beansInputId} className={styles.label}>Beans</label>
-        <div className={styles.inputContainer}>
-          <input
-            id={beansInputId}
-            className={styles.numberInput}
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="any"
-            value={beanInput}
-            onChange={updateBeans}
-          />
-          <button
-            type="button"
-            className={styles.unitSpinner}
-            aria-label={`Beans unit: ${unitMap[beanUnit]}, switch to ${unitMap[nextBeanUnit]}`}
-            onClick={cycleBeanUnit}
-          >
-            {unitMap[beanUnit]}
-          </button>
-        </div>
+          )
+        })}
       </div>
 
-      <div className={styles.section}>
-        <label htmlFor={waterInputId} className={styles.label}>Water</label>
-        <div className={styles.inputContainer}>
-          <input
-            id={waterInputId}
-            className={styles.numberInput}
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="any"
-            value={waterInput}
-            onChange={updateWater}
-          />
+      <Card className={styles.calculator}>
+        <div className={classnames(styles.section, styles.ratio)}>
+          <span
+            id={ratioLabelId}
+            className={classnames(styles.label, styles.inline)}
+          >
+            Ratio
+          </span>
+          <div
+            role="group"
+            aria-labelledby={ratioLabelId}
+            className={classnames(
+              styles.inputContainer,
+              styles.inline,
+              styles.pills
+            )}
+          >
+            {RATIOS.map((ratio) => (
+              <button
+                type="button"
+                key={ratio}
+                aria-pressed={ratio === state.ratio}
+                className={classnames(styles.pill, {
+                  [styles.selected]: ratio === state.ratio,
+                })}
+                onClick={() => updateRatio(ratio)}
+              >
+                {ratio}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.section}>
+          <label htmlFor={beansInputId} className={styles.label}>
+            Beans
+          </label>
+          <div className={styles.inputContainer}>
+            <input
+              id={beansInputId}
+              className={styles.numberInput}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={state.beanInput}
+              onChange={updateBeans}
+            />
+            <button
+              type="button"
+              className={styles.unitSpinner}
+              aria-label={`Beans unit: ${UNIT_LABELS[state.beanUnit]}, switch to ${UNIT_LABELS[nextBeanUnit]}`}
+              onClick={cycleBeanUnit}
+            >
+              {UNIT_LABELS[state.beanUnit]}
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.section}>
+          <label htmlFor={waterInputId} className={styles.label}>
+            Water
+          </label>
+          <div className={styles.inputContainer}>
+            <input
+              id={waterInputId}
+              className={styles.numberInput}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="any"
+              value={state.waterInput}
+              onChange={updateWater}
+            />
+            <button
+              type="button"
+              className={styles.unitSpinner}
+              aria-label={`Water unit: ${UNIT_LABELS[state.waterUnit]}, switch to ${UNIT_LABELS[nextWaterUnit]}`}
+              onClick={cycleWaterUnit}
+            >
+              {UNIT_LABELS[state.waterUnit]}
+            </button>
+          </div>
+          {state.waterUnit === 'cup' && (
+            <p className={styles.subText}>
+              <small>
+                * standard 8 fl oz cups, unlike some coffee machines
+              </small>
+            </p>
+          )}
+          {state.activePreset === 'iced-pour-over' &&
+            state.waterAmount !== null && (
+              <p className={styles.subText}>
+                <small>
+                  * flash brew split: ~{formatAmount(state.waterAmount * 0.6)}{' '}
+                  {UNIT_LABELS[state.waterUnit]} hot water +{' '}
+                  {formatAmount(state.waterAmount * 0.4)}{' '}
+                  {UNIT_LABELS[state.waterUnit]} ice
+                </small>
+              </p>
+            )}
+        </div>
+
+        <div className={classnames(styles.section, styles.shareBar)}>
+          <span className={styles.recipeSummary}>
+            {summaryParts.join(' · ')}
+          </span>
           <button
             type="button"
-            className={styles.unitSpinner}
-            aria-label={`Water unit: ${unitMap[waterUnit]}, switch to ${unitMap[nextWaterUnit]}`}
-            onClick={cycleWaterUnit}
+            className={classnames(styles.copyButton, {
+              [styles.copyButtonCopied]: copyStatus === 'copied',
+            })}
+            onClick={handleCopyLink}
           >
-            {unitMap[waterUnit]}
+            {copyStatus === 'copied' ? (
+              <>
+                <Check size={14} aria-hidden="true" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Link2 size={14} aria-hidden="true" />
+                <span>Copy link</span>
+              </>
+            )}
           </button>
+          <span className={styles.srOnly} role="status" aria-live="polite">
+            {copyStatus === 'copied' ? 'Recipe link copied to clipboard' : ''}
+          </span>
         </div>
-        {waterUnit === 'cup' && (
-          <p className={styles.subText}>
-            <small>* standard 8 fl oz cups, unlike some coffee machines</small>
-          </p>
-        )}
-      </div>
-    </Card>
+      </Card>
+    </div>
   )
 }
 

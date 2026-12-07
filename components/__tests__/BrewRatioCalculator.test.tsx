@@ -1,11 +1,17 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import BrewRatioCalculator from '../BrewRatioCalculator'
 import Home from '../../pages/index'
 
+beforeEach(() => {
+  window.history.replaceState(null, '', '/brew-ratio')
+})
+
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.restoreAllMocks()
+  window.history.replaceState(null, '', '/brew-ratio')
 })
 
 describe('BrewRatioCalculator', () => {
@@ -13,6 +19,9 @@ describe('BrewRatioCalculator', () => {
     render(<BrewRatioCalculator />)
 
     expect(screen.getByRole('group', { name: 'Ratio' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: 'Brew method presets' })
+    ).toBeInTheDocument()
 
     const ratio15 = screen.getByRole('button', { name: '1:15' })
     const ratio16 = screen.getByRole('button', { name: '1:16' })
@@ -104,19 +113,27 @@ describe('BrewRatioCalculator', () => {
     expect(beansInput).not.toHaveAttribute('pattern')
     expect(waterInput).not.toHaveAttribute('pattern')
 
-    const beanUnitButton = screen.getByRole('button', { name: 'Beans unit: g, switch to tbsp' })
-    const waterUnitButton = screen.getByRole('button', { name: 'Water unit: g, switch to fl oz' })
+    const beanUnitButton = screen.getByRole('button', {
+      name: 'Beans unit: g, switch to tbsp',
+    })
+    const waterUnitButton = screen.getByRole('button', {
+      name: 'Water unit: g, switch to fl oz',
+    })
 
     // tbsp
     fireEvent.click(beanUnitButton)
-    expect(screen.getByRole('button', { name: 'Beans unit: tbsp, switch to oz' })).toHaveTextContent('tbsp')
+    expect(
+      screen.getByRole('button', { name: 'Beans unit: tbsp, switch to oz' })
+    ).toHaveTextContent('tbsp')
     fireEvent.change(beansInput, { target: { value: '1.5' } })
     expect(beansInput).toHaveValue(1.5)
     expect(waterInput).toHaveValue(128)
 
     // oz
     fireEvent.click(beanUnitButton)
-    expect(screen.getByRole('button', { name: 'Beans unit: oz, switch to g' })).toHaveTextContent('oz')
+    expect(
+      screen.getByRole('button', { name: 'Beans unit: oz, switch to g' })
+    ).toHaveTextContent('oz')
     fireEvent.change(beansInput, { target: { value: '0.5' } })
     expect(beansInput).toHaveValue(0.5)
     expect(waterInput).toHaveValue(241)
@@ -129,18 +146,24 @@ describe('BrewRatioCalculator', () => {
 
     // switch beans back to g to check water decimal units clearly
     fireEvent.click(beanUnitButton)
-    expect(screen.getByRole('button', { name: 'Beans unit: g, switch to tbsp' })).toHaveTextContent('g')
+    expect(
+      screen.getByRole('button', { name: 'Beans unit: g, switch to tbsp' })
+    ).toHaveTextContent('g')
 
     // fl oz
     fireEvent.click(waterUnitButton)
-    expect(screen.getByRole('button', { name: 'Water unit: fl oz, switch to cups' })).toHaveTextContent('fl oz')
+    expect(
+      screen.getByRole('button', { name: 'Water unit: fl oz, switch to cups' })
+    ).toHaveTextContent('fl oz')
     fireEvent.change(waterInput, { target: { value: '16.5' } })
     expect(waterInput).toHaveValue(16.5)
     expect(beansInput).toHaveValue(29)
 
     // cups
     fireEvent.click(waterUnitButton)
-    expect(screen.getByRole('button', { name: 'Water unit: cups, switch to g' })).toHaveTextContent('cups')
+    expect(
+      screen.getByRole('button', { name: 'Water unit: cups, switch to g' })
+    ).toHaveTextContent('cups')
     fireEvent.change(waterInput, { target: { value: '2.5' } })
     expect(waterInput).toHaveValue(2.5)
     expect(beansInput).toHaveValue(35)
@@ -149,17 +172,25 @@ describe('BrewRatioCalculator', () => {
   it('cycles units with descriptive aria-labels and shows disclaimer for cups', () => {
     render(<BrewRatioCalculator />)
 
-    const beanUnitButton = screen.getByRole('button', { name: 'Beans unit: g, switch to tbsp' })
-    const waterUnitButton = screen.getByRole('button', { name: 'Water unit: g, switch to fl oz' })
+    const beanUnitButton = screen.getByRole('button', {
+      name: 'Beans unit: g, switch to tbsp',
+    })
+    const waterUnitButton = screen.getByRole('button', {
+      name: 'Water unit: g, switch to fl oz',
+    })
     expect(beanUnitButton).toHaveTextContent('g')
     expect(waterUnitButton).toHaveTextContent('g')
 
     fireEvent.click(beanUnitButton)
-    expect(beanUnitButton).toHaveAccessibleName('Beans unit: tbsp, switch to oz')
+    expect(beanUnitButton).toHaveAccessibleName(
+      'Beans unit: tbsp, switch to oz'
+    )
     expect(beanUnitButton).toHaveTextContent('tbsp')
 
     fireEvent.click(waterUnitButton)
-    expect(waterUnitButton).toHaveAccessibleName('Water unit: fl oz, switch to cups')
+    expect(waterUnitButton).toHaveAccessibleName(
+      'Water unit: fl oz, switch to cups'
+    )
     expect(waterUnitButton).toHaveTextContent('fl oz')
 
     fireEvent.click(waterUnitButton)
@@ -168,8 +199,113 @@ describe('BrewRatioCalculator', () => {
     expect(screen.getByText(/standard 8 fl oz cups/i)).toBeInTheDocument()
 
     fireEvent.click(waterUnitButton)
-    expect(waterUnitButton).toHaveAccessibleName('Water unit: g, switch to fl oz')
+    expect(waterUnitButton).toHaveAccessibleName(
+      'Water unit: g, switch to fl oz'
+    )
     expect(waterUnitButton).toHaveTextContent('g')
+  })
+
+  it('applies brew-method presets, shows iced pour-over split note, and clears active preset on manual edits', () => {
+    render(<BrewRatioCalculator />)
+
+    const v60Button = screen.getByRole('button', { name: 'V60' })
+    const icedButton = screen.getByRole('button', { name: 'Iced Pour-Over' })
+    const beansInput = screen.getByLabelText('Beans')
+    const waterInput = screen.getByLabelText('Water')
+
+    fireEvent.click(v60Button)
+    expect(v60Button).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '1:16' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(beansInput).toHaveValue(15)
+    expect(waterInput).toHaveValue(240)
+    expect(window.location.search).toBe('?preset=v60&ratio=16&beans=15&water=240')
+
+    // Cycling units preserves the active preset
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Beans unit: g, switch to tbsp' })
+    )
+    expect(v60Button).toHaveAttribute('aria-pressed', 'true')
+    expect(beansInput).toHaveValue(3)
+
+    // Switch back to g, then select Iced Pour-Over
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Beans unit: tbsp, switch to oz' })
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Beans unit: oz, switch to g' })
+    )
+    fireEvent.click(icedButton)
+    expect(icedButton).toHaveAttribute('aria-pressed', 'true')
+    expect(v60Button).toHaveAttribute('aria-pressed', 'false')
+    expect(beansInput).toHaveValue(20)
+    expect(waterInput).toHaveValue(300)
+    expect(
+      screen.getByText(/180 g hot water \+ 120 g ice/i)
+    ).toBeInTheDocument()
+
+    // Manual dose edit clears the active preset and removes preset param
+    fireEvent.change(beansInput, { target: { value: '24' } })
+    expect(icedButton).toHaveAttribute('aria-pressed', 'false')
+    expect(waterInput).toHaveValue(360)
+    expect(window.location.search).toBe('?ratio=15&beans=24&water=360')
+  })
+
+  it('hydrates recipe state from URL query parameters on mount', () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/brew-ratio?preset=chemex&ratio=17&beans=40&water=680'
+    )
+
+    render(<BrewRatioCalculator />)
+
+    expect(screen.getByRole('button', { name: 'Chemex' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(screen.getByRole('button', { name: '1:17' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(screen.getByLabelText('Beans')).toHaveValue(40)
+    expect(screen.getByLabelText('Water')).toHaveValue(680)
+  })
+
+  it('copies the shareable recipe URL and shows temporary confirmation feedback', async () => {
+    vi.useFakeTimers()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    render(<BrewRatioCalculator />)
+    fireEvent.click(screen.getByRole('button', { name: 'AeroPress' }))
+
+    const copyButton = screen.getByRole('button', { name: /copy link/i })
+    await act(async () => {
+      fireEvent.click(copyButton)
+    })
+
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/brew-ratio?preset=aeropress&ratio=15&beans=15&water=225`
+    )
+    expect(screen.getByRole('button', { name: /copied/i })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Recipe link copied to clipboard'
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+
+    expect(
+      screen.getByRole('button', { name: /copy link/i })
+    ).toBeInTheDocument()
   })
 })
 
@@ -177,7 +313,9 @@ describe('Home', () => {
   it('renders the introduction and Brew Ratio link', () => {
     render(<Home />)
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Matt Shwery/i)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /Matt Shwery/i
+    )
     const brewRatioLink = screen.getByRole('link', { name: 'Brew Ratio' })
     expect(brewRatioLink).toHaveAttribute('href', '/brew-ratio')
   })
