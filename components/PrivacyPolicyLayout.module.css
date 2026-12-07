@@ -2,7 +2,9 @@
   min-height: 100vh;
   width: 100%;
   background-color: var(--background-color);
+  color: var(--title-color);
   padding: 3rem 1.5rem 4rem;
+  font-feature-settings: 'cv01' 1, 'cv03' 1, 'cv04' 1;
 }
 
 .container {
@@ -21,15 +23,17 @@
   gap: 0.45rem;
   font-size: 0.95rem;
   font-weight: 500;
-  color: #5046e5;
+  color: var(--link-color);
   text-decoration: none;
   transition: color var(--hoverTransition);
 }
 
-.backLink:hover {
-  color: var(--link-hover-color);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .backLink:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .backLink:focus-visible {
@@ -39,8 +43,8 @@
 }
 
 .article {
-  background-color: #ffffff;
-  border-radius: 8px;
+  background-color: var(--surface-color);
+  border-radius: 10px;
   box-shadow: var(--elevation-mid);
   padding: 2.75rem 3rem;
 }
@@ -51,14 +55,19 @@
   gap: 0.5rem;
   margin-bottom: 0.75rem;
   font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--title-color);
+}
+
+.brand > svg {
+  color: var(--accent-color);
 }
 
 .content h1 {
   margin: 0 0 0.75rem;
-  font-size: 2.125rem;
+  font-size: 2rem;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--title-color);
@@ -66,7 +75,8 @@
 
 .content h2 {
   margin: 2rem 0 0.75rem;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--title-color);
 }
@@ -102,13 +112,18 @@
 .content a {
   color: var(--link-color);
   text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1.5px;
-  transition: color var(--hoverTransition);
+  text-decoration-color: var(--underline-color);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color var(--hoverTransition),
+    text-decoration-color var(--hoverTransition);
 }
 
-.content a:hover {
-  color: var(--link-hover-color);
+@media (hover: hover) {
+  .content a:hover {
+    color: var(--link-hover-color);
+    text-decoration-color: var(--underline-hover-color);
+  }
 }
 
 .content a:focus-visible {
@@ -119,7 +134,7 @@
 
 .content strong {
   color: var(--title-color);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .footer {
@@ -130,19 +145,21 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   font-size: 0.9rem;
-  color: var(--text-color);
+  color: var(--muted-color);
 }
 
 .footerLink {
-  color: #5046e5;
+  color: var(--link-color);
   text-decoration: none;
   transition: color var(--hoverTransition);
 }
 
-.footerLink:hover {
-  color: var(--link-hover-color);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+@media (hover: hover) {
+  .footerLink:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 .footerLink:focus-visible {

@@ -2,8 +2,8 @@
   display: flex;
   min-width: 100px;
   width: 100%;
-  border-radius: var(--border-radius);
-  background-color: white;
+  border-radius: 10px;
+  background-color: var(--surface-color);
   box-shadow: var(--elevation-mid);
   overflow: hidden;
 }

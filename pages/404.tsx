@@ -1,13 +1,16 @@
 import Head from 'next/head'
-import Link from '../components/Link'
+import NextLink from 'next/link'
 import styles from '../styles/NotFound.module.css'
 
 export default function NotFound() {
   return (
-    <div className={styles.container}>
+    <div className={styles.page}>
       <Head>
         <title>Page not found – Matt Shwery</title>
-        <meta name="description" content="The page you were looking for could not be found." />
+        <meta
+          name="description"
+          content="The page you were looking for could not be found."
+        />
         <meta name="robots" content="noindex" />
       </Head>
 
@@ -18,7 +21,9 @@ export default function NotFound() {
           The page you&apos;re looking for doesn&apos;t exist or has moved.
         </p>
         <div className={styles.links}>
-          <Link href="/">Back home</Link>
+          <NextLink href="/" className={styles.link}>
+            Back home
+          </NextLink>
         </div>
       </main>
     </div>

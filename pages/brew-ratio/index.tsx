@@ -23,25 +23,25 @@ function BrewRatio() {
         <link rel="icon" type="image/png" sizes="32x32" href="/brew-ratio/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/brew-ratio/favicon-16x16.png" />
         <link rel="manifest" href="/brew-ratio/site.webmanifest" />
-        <link rel="mask-icon" href="/brew-ratio/safari-pinned-tab.svg" color="#5bbad5" />
-        <meta name="msapplication-TileColor" content="#00aba9" />
-        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="mask-icon" href="/brew-ratio/safari-pinned-tab.svg" color="#8f4e20" />
+        <meta name="msapplication-TileColor" content="#8f4e20" />
+        <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
         <meta name="twitter:site" content="@mshwery" />
         <meta name="twitter:creator" content="@mshwery" />
         <meta name="twitter:title" content={PAGE_TITLE} />
         <meta name="twitter:description" content={PAGE_DESCRIPTION} />
-        <meta name="twitter:image" content={PREVIEW_IMAGE} />
+        <meta name="twitter:image" content={PREVIEW_IMAGE} key="twitter:image" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={PAGE_URL} />
         <meta property="og:title" content={PAGE_TITLE} />
         <meta property="og:description" content={PAGE_DESCRIPTION} />
-        <meta property="og:image" content={PREVIEW_IMAGE} />
+        <meta property="og:image" content={PREVIEW_IMAGE} key="og:image" />
       </Head>
       <main className={styles.main}>
         <div className={styles.page}>
           <div className={styles.pageIntro}>
             <header className={styles.pageHeader}>
-              <Coffee size={38} />
+              <Coffee size={38} aria-hidden="true" />
               <h1 className={styles.pageTitle}>
                 Brew Ratio
               </h1>
