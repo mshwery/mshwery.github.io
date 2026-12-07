@@ -13,18 +13,19 @@
 
 .name {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: -0.011em;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
   color: var(--title-color);
 }
 
 .bio {
   margin: 12px 0 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 400;
   line-height: 1.65;
+  letter-spacing: -0.008em;
   color: var(--text-color);
 }
 
@@ -34,7 +35,7 @@
 
 .sectionLabel {
   margin: 0 0 12px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
   color: var(--muted-color);
@@ -94,13 +95,46 @@
 }
 
 .rowTitle,
+.workLink,
 .projectLink {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--title-color);
   white-space: nowrap;
+}
+
+.inlineLink,
+.workLink {
+  text-decoration: underline;
+  text-decoration-color: var(--underline-color);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color var(--hoverTransition),
+    text-decoration-color var(--hoverTransition);
+}
+
+.inlineLink {
+  color: var(--text-color);
+}
+
+@media (hover: hover) {
+  .inlineLink:hover {
+    color: var(--title-color);
+    text-decoration-color: var(--underline-hover-color);
+  }
+
+  .workLink:hover {
+    text-decoration-color: var(--underline-hover-color);
+  }
+}
+
+.inlineLink:focus-visible,
+.workLink:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 .projectLink::after {
@@ -114,14 +148,14 @@
 }
 
 .rowDesc {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.5;
   color: var(--muted-color);
 }
 
 .rowMeta {
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--subtle-color);
   flex-shrink: 0;
@@ -141,7 +175,7 @@
 }
 
 .footerLink {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.5;
   color: var(--text-color);

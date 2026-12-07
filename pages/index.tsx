@@ -6,6 +6,7 @@ interface WorkItem {
   company: string
   role: string
   period: string
+  href?: string
 }
 
 interface ProjectItem {
@@ -26,11 +27,14 @@ const PAGE_DESCRIPTION =
   'Engineer and builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at SpaceXSI, by way of Cursor and Koala.'
 const OG_IMAGE = 'https://www.mattshwery.com/og-image.png'
 
+const SPACEXSI_URL = 'https://spacexsi.com/'
+
 const WORK: readonly WorkItem[] = [
   {
     company: 'SpaceXSI',
     role: 'Principal Engineer',
     period: '2026–Present',
+    href: SPACEXSI_URL,
   },
   {
     company: 'Cursor',
@@ -103,7 +107,20 @@ export default function Home() {
       <main className={styles.main}>
         <header>
           <h1 className={styles.name}>Matt Shwery</h1>
-          <p className={styles.bio}>{PAGE_DESCRIPTION}</p>
+          <p className={styles.bio}>
+            Engineer and builder in San Francisco. I care about simple software,
+            thoughtful interfaces, and tools that stay out of the way. Currently
+            at{' '}
+            <a
+              href={SPACEXSI_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.inlineLink}
+            >
+              SpaceXSI
+            </a>
+            , by way of Cursor and Koala.
+          </p>
         </header>
 
         <section className={styles.section} aria-labelledby="work-heading">
@@ -114,7 +131,18 @@ export default function Home() {
             {WORK.map((item) => (
               <li key={item.company} className={styles.workRow}>
                 <span className={styles.rowLeft}>
-                  <span className={styles.rowTitle}>{item.company}</span>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.workLink}
+                    >
+                      {item.company}
+                    </a>
+                  ) : (
+                    <span className={styles.rowTitle}>{item.company}</span>
+                  )}
                   <span className={styles.rowDesc}>{item.role}</span>
                 </span>
                 <span className={styles.rowMeta}>{item.period}</span>
