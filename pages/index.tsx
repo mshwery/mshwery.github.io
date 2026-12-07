@@ -23,7 +23,7 @@ interface SocialLink {
 const SITE_URL = 'https://www.mattshwery.com/'
 const PAGE_TITLE = 'Matt Shwery'
 const PAGE_DESCRIPTION =
-  'Engineer and builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at SpaceXSI, by way of Cursor and Koala.'
+  'Software engineer and product builder in San Francisco. I care about simple software, thoughtful interfaces, and tools that stay out of the way. Currently at SpaceXSI, by way of Cursor and Koala.'
 const OG_IMAGE = 'https://www.mattshwery.com/og-image.png'
 
 const SPACEXSI_URL = 'https://spacexsi.com/'
@@ -72,6 +72,41 @@ const SOCIAL_LINKS: readonly SocialLink[] = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mshwery' },
 ]
 
+function ProjectArrow({ external }: { external: boolean }) {
+  return (
+    <span
+      className={`${styles.projectArrow} ${
+        external ? styles.projectArrowExternal : styles.projectArrowInternal
+      }`}
+      aria-hidden="true"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={styles.projectArrowIcon}
+      >
+        {external ? (
+          <>
+            <path d="M4 10.5L11 3.5" />
+            <path d="M6 3.5H11V8.5" />
+          </>
+        ) : (
+          <>
+            <path d="M2.5 7H11.5" />
+            <path d="M8 3.5L11.5 7L8 10.5" />
+          </>
+        )}
+      </svg>
+    </span>
+  )
+}
+
 export default function Home() {
   return (
     <div className={styles.page}>
@@ -88,7 +123,7 @@ export default function Home() {
         <meta property="og:image:height" content="630" key="og:image:height" />
         <meta
           property="og:image:alt"
-          content="Matt Shwery — Engineer and builder in San Francisco"
+          content="Matt Shwery — Software engineer and product builder in San Francisco"
         />
         <meta
           name="twitter:card"
@@ -106,9 +141,9 @@ export default function Home() {
         <header>
           <h1 className={styles.name}>Matt Shwery</h1>
           <p className={styles.bio}>
-            Engineer and builder in San Francisco. I care about simple software,
-            thoughtful interfaces, and tools that stay out of the way. Currently
-            at{' '}
+            Software engineer and product builder in San Francisco. I care about
+            simple software, thoughtful interfaces, and tools that stay out of
+            the way. Currently at{' '}
             <a
               href={SPACEXSI_URL}
               target="_blank"
@@ -162,9 +197,7 @@ export default function Home() {
                   )}
                   <span className={styles.rowDesc}>{project.description}</span>
                 </span>
-                <span className={styles.rowMeta} aria-hidden="true">
-                  {project.external ? '↗' : '→'}
-                </span>
+                <ProjectArrow external={project.external} />
               </li>
             ))}
           </ul>

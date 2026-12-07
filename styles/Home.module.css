@@ -61,7 +61,7 @@
 .projectRow {
   position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin: 0 -12px;
@@ -70,13 +70,46 @@
   transition: background-color var(--hoverTransition);
 }
 
+.projectArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: -2px;
+  color: var(--subtle-color);
+  transition: color var(--hoverTransition), transform var(--hoverTransition);
+}
+
+.projectArrowIcon {
+  display: block;
+}
+
 @media (hover: hover) {
   .projectRow:hover {
     background-color: var(--hover-bg);
   }
 
-  .projectRow:hover .rowMeta {
+  .projectRow:hover .projectArrow {
     color: var(--title-color);
+  }
+
+  .projectRow:hover .projectArrowInternal {
+    transform: translateX(2px);
+  }
+
+  .projectRow:hover .projectArrowExternal {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectArrow {
+    transition: color var(--hoverTransition);
+  }
+
+  .projectRow:hover .projectArrowInternal,
+  .projectRow:hover .projectArrowExternal {
+    transform: none;
   }
 }
 
